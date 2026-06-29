@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>错题生花 - 四六级专属</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.4); border-radius: 3px; }
+
+  /* ===== 头部 ===== */
+  .header {
+    text-align: center;
+    padding: 60px 20px 30px;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, #ff6ec7, #a855f7);
+    margin: 16px auto 0;
+    border-radius: 2px;
+  }
+  .title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff6ec7, #a855f7, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 6px;
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { filter: drop-shadow(0 0 8px rgba(168,85,247,0.3)); }
+    to   { filter: drop-shadow(0 0 24px rgba(99,102,241,0.5)); }
+  }
+  .subtitle {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    margin-top: 12px;
+    letter-spacing: 2px;
+  }
+
+  /* ===== 导航标签 ===== */
+  .nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 20px 30px;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 10px 28px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    color: #94a3b8;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+  }
+  .nav-tab:hover { background: rgba(168,85,247,0.12); color: #c4b5fd; }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(168,85,247,0.25), rgba(99,102,241,0.25));
+    border-color: rgba(168,85,247,0.5);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(168,85,247,0.2);
+  }
+
+  /* ===== 统计栏 ===== */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 0 20px 30px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a855f7, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  /* ===== 主内容区 ===== */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+  }
+
+  /* ===== 添加错题表单 ===== */
+  .form-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .form-card h3 {
+    font-size: 1.2rem;
+    color: #e2e8f0;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .form-group {
+    flex: 1;
+    min-width: 200px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  .form-group select,
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+    font-size: 0.95rem;
+    transition: border-color 0.3s;
+    font-family: inherit;
+  }
+  .form-group select:focus,
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: rgba(168,85,247,0.6);
+    box-shadow: 0 0 12px rgba(168,85,247,0.15);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .tag-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .tag {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    color: #94a3b8;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+  }
+  .tag:hover { border-color: rgba(168,85,247,0.4); color: #c4b5fd; }
+  .tag.selected {
+    background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(99,102,241,0.3));
+    border-color: rgba(168,85,247,0.5);
+    color: #fff;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 32px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #a855f7, #6366f1);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(168,85,247,0.35);
+  }
+
+  /* ===== 筛选栏 ===== */
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-bar select,
+  .filter-bar input {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+    font-size: 0.9rem;
+  }
+  .filter-bar input::placeholder { color: #64748b; }
+  .filter-bar select:focus,
+  .filter-bar input:focus {
+    outline: none;
+    border-color: rgba(168,85,247,0.5);
+  }
+
+  /* ===== 错题列表 ===== */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #475569;
+  }
+  .empty-state .empty-icon { font-size: 4rem; margin-bottom: 16px; }
+  .empty-state p { font-size: 1.1rem; }
+
+  .question-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    border-radius: 4px 0 0 4px;
+  }
+  .question-card.cet4::before { background: linear-gradient(180deg, #38bdf8, #2563eb); }
+  .question-card.cet6::before { background: linear-gradient(180deg, #f472b6, #c026d3); }
+  .question-card.mastered { opacity: 0.5; }
+  .question-card.mastered::after {
+    content: '✅ 已掌握';
+    position: absolute;
+    top: 12px; right: 16px;
+    font-size: 0.75rem;
+    color: #4ade80;
+    background: rgba(74,222,128,0.1);
+    padding: 2px 10px;
+    border-radius: 10px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-badge {
+    padding: 3px 12px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge-cet4 { background: rgba(56,189,248,0.15); color: #38bdf8; }
+  .badge-cet6 { background: rgba(244,114,182,0.15); color: #f472b6; }
+  .card-type {
+    font-size: 0.8rem;
+    color: #64748b;
+    background: rgba(255,255,255,0.06);
+    padding: 3px 10px;
+    border-radius: 8px;
+  }
+  .card-date {
+    font-size: 0.75rem;
+    color: #475569;
+  }
+
+  .card-question {
+    font-size: 1rem;
+    color: #e2e8f0;
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+  .card-answer {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .card-answer strong { color: #f87171; }
+  .card-correct {
+    font-size: 0.9rem;
+    color: #86efac;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .card-correct strong { color: #4ade80; }
+
+  .card-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .card-tag {
+    font-size: 0.75rem;
+    color: #a78bfa;
+    background: rgba(167,139,250,0.1);
+    padding: 2px 10px;
+    border-radius: 8px;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-sm {
+    padding: 6px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    color: #94a3b8;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-sm:hover { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+  .btn-sm.master-btn:hover {
+    border-color: rgba(74,222,128,0.5);
+    color: #4ade80;
+    background: rgba(74,222,128,0.08);
+  }
+  .btn-sm.delete-btn:hover {
+    border-color: rgba(248,113,113,0.5);
+    color: #f87171;
+    background: rgba(248,113,113,0.08);
+  }
+
+  /* ===== 底部 ===== */
+  .footer {
+    text-align: center;
+    padding: 32px 20px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    color: #475569;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+  }
+
+  /* ===== 题型说明 ===== */
+  .type-hint {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 600px) {
+    .title { font-size: 2.2rem; letter-spacing: 3px; }
+    .form-row { flex-direction: column; }
+    .form-group { min-width: 100%; }
+    .stats-bar { gap: 20px; }
+    .form-card { padding: 20px; }
+    .question-card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- 头部 -->
+  <header class="header">
+    <h1 class="title">错题生花</h1>
+    <p class="subtitle">四级六级 错题克星 · 每一道错题都值得一朵花</p>
+  </header>
+
+  <!-- 导航 -->
+  <nav class="nav-tabs">
+    <div class="nav-tab" :class="{ active: currentTab === 'add' }" @click="currentTab = 'add'">
+      ➕ 添加错题
+    </div>
+    <div class="nav-tab" :class="{ active: currentTab === 'cet4' }" @click="currentTab = 'cet4'">
+      📘 四级错题
+    </div>
+    <div class="nav-tab" :class="{ active: currentTab === 'cet6' }" @click="currentTab = 'cet6'">
+      📙 六级错题
+    </div>
+    <div class="nav-tab" :class="{ active: currentTab === 'mastered' }" @click="currentTab = 'mastered'">
+      🌸 已掌握
+    </div>
+  </nav>
+
+  <!-- 统计 -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num">{{ totalCount }}</div>
+      <div class="stat-label">总错题数</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ cet4Count }}</div>
+      <div class="stat-label">四级错题</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ cet6Count }}</div>
+      <div class="stat-label">六级错题</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ masteredCount }}</div>
+      <div class="stat-label">已掌握</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- ===== 添加错题 ===== -->
+    <div v-if="currentTab === 'add'" class="form-card">
+      <h3>📝 记录一道新错题</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>考试类型</label>
+          <select v-model="form.examType">
+            <option value="cet4">四级 (CET-4)</option>
+            <option value="cet6">六级 (CET-6)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>题型</label>
+          <select v-model="form.questionType">
+            <option value="听力">听力</option>
+            <option value="阅读">阅读</option>
+            <option value="翻译">翻译</option>
+            <option value="写作">写作</option>
+            <option value="选词填空">选词填空</option>
+            <option value="长篇阅读">长篇阅读</option>
+            <option value="仔细阅读">仔细阅读</option>
+          </select>
+          <p class="type-hint">
+            <template v-if="form.questionType === '听力'">🎧 包括短篇新闻、长对话、听力篇章</template>
+            <template v-else-if="form.questionType === '阅读'">📖 包括选词填空、长篇阅读、仔细阅读</template>
+            <template v-else-if="form.questionType === '翻译'">🌐 汉译英段落翻译</template>
+            <template v-else-if="form.questionType === '写作'">✍️ 议论文、图表作文等</template>
+            <template v-else>—</template>
+          </p>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label>题目内容 / 关键词</label>
+        <textarea v-model="form.question" placeholder="请输入题目内容或关键词，方便日后复习…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>你的答案（错误答案）</label>
+          <input v-model="form.wrongAnswer" placeholder="你当时选了什么 / 写了什么">
+        </div>
+        <div class="form-group">
+          <label>正确答案</label>
+          <input v-model="form.correctAnswer" placeholder="标准答案是什么">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label>错误原因（可多选）</label>
+        <div class="tag-group">
+          <span class="tag" v-for="r in reasons" :key="r"
+                :class="{ selected: form.reasons.includes(r) }"
+                @click="toggleReason(r)">
+            {{ r }}
+          </span>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:20px">
+        <label>笔记 / 知识点总结（选填）</label>
+        <textarea v-model="form.note" placeholder="记录你总结的知识点、易混淆点…"></textarea>
+      </div>
+      <button class="btn-primary" @click="addQuestion">
+        🌸 让这道错题生花
+      </button>
+    </div>
+
+    <!-- ===== 错题列表 ===== -->
+    <div v-if="currentTab !== 'add'">
+      <!-- 筛选 -->
+      <div class="filter-bar">
+        <select v-model="filterType">
+          <option value="">全部题型</option>
+          <option value="听力">听力</option>
+          <option value="阅读">阅读</option>
+          <option value="翻译">翻译</option>
+          <option value="写作">写作</option>
+          <option value="选词填空">选词填空</option>
+          <option value="长篇阅读">长篇阅读</option>
+          <option value="仔细阅读">仔细阅读</option>
+        </select>
+        <input v-model="searchText" placeholder="搜索题目关键词…">
+      </div>
+
+      <!-- 空状态 -->
+      <div v-if="filteredList.length === 0" class="empty-state">
+        <div class="empty-icon">🌱</div>
+        <p>还没有错题记录，快去添加吧！</p>
+      </div>
+
+      <!-- 错题卡片 -->
+      <div v-for="(q, idx) in filteredList" :key="q.id"
+           class="question-card" :class="[q.examType, { mastered: q.mastered }]">
+        <div class="card-header">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="card-badge" :class="q.examType === 'cet4' ? 'badge-cet4' : 'badge-cet6'">
+              {{ q.examType === 'cet4' ? '四级' : '六级' }}
+            </span>
+            <span class="card-type">{{ q.questionType }}</span>
+          </div>
+          <span class="card-date">{{ q.date }}</span>
+        </div>
+        <div class="card-question">{{ q.question }}</div>
+        <div class="card-answer"><strong>我的答案：</strong>{{ q.wrongAnswer || '—' }}</div>
+        <div class="card-correct"><strong>正确答案：</strong>{{ q.correctAnswer || '—' }}</div>
+        <div v-if="q.note" class="card-answer" style="color:#a78bfa">
+          📒 {{ q.note }}
+        </div>
+        <div class="card-tags">
+          <span class="card-tag" v-for="r in q.reasons" :key="r">{{ r }}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn-sm master-btn" @click="toggleMastered(q)">
+            {{ q.mastered ? '🔄 标记为未掌握' : '✅ 标记为已掌握' }}
+          </button>
+          <button class="btn-sm delete-btn" @click="deleteQuestion(q)">
+            🗑️ 删除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <footer class="footer">
+    用心学习 · 快乐成长 · 错题生花 — 四六级专属错题本
+  </footer>
+</div>
+
+<script>
+const { createApp, ref, computed, onMounted } = Vue
+
+createApp({
+  setup() {
+    const currentTab = ref('add')
+    const searchText = ref('')
+    const filterType = ref('')
+
+    const form = ref({
+      examType: 'cet4',
+      questionType: '听力',
+      question: '',
+      wrongAnswer: '',
+      correctAnswer: '',
+      reasons: [],
+      note: ''
+    })
+
+    const reasons = ['词汇不认识', '语法没搞懂', '审题不清', '粗心大意', '听力没听清', '翻译卡壳', '作文跑题', '时间不够']
+
+    const questions = ref([])
+
+    // 从 localStorage 加载
+    const loadData = () => {
+      const data = localStorage.getItem('cet-questions')
+      if (data) {
+        try { questions.value = JSON.parse(data) } catch(e) {}
+      }
+    }
+
+    // 保存到 localStorage
+    const saveData = () => {
+      localStorage.setItem('cet-questions', JSON.stringify(questions.value))
+    }
+
+    // 添加错题
+    const addQuestion = () => {
+      if (!form.value.question.trim()) {
+        alert('请输入题目内容！')
+        return
+      }
+      const now = new Date()
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`
+      questions.value.unshift({
+        id: Date.now(),
+        examType: form.value.examType,
+        questionType: form.value.questionType,
+        question: form.value.question.trim(),
+        wrongAnswer: form.value.wrongAnswer.trim(),
+        correctAnswer: form.value.correctAnswer.trim(),
+        reasons: [...form.value.reasons],
+        note: form.value.note.trim(),
+        mastered: false,
+        date: dateStr
+      })
+      saveData()
+      // 重置表单
+      form.value.question = ''
+      form.value.wrongAnswer = ''
+      form.value.correctAnswer = ''
+      form.value.reasons = []
+      form.value.note = ''
+      // 跳转到对应列表
+      currentTab.value = form.value.examType
+      alert('🌸 错题已记录！继续加油！')
+    }
+
+    // 切换错误原因
+    const toggleReason = (r) => {
+      const i = form.value.reasons.indexOf(r)
+      if (i === -1) form.value.reasons.push(r)
+      else form.value.reasons.splice(i, 1)
+    }
+
+    // 标记掌握
+    const toggleMastered = (q) => {
+      q.mastered = !q.mastered
+      saveData()
+    }
+
+    // 删除
+    const deleteQuestion = (q) => {
+      if (confirm('确定要删除这道错题记录吗？')) {
+        questions.value = questions.value.filter(x => x.id !== q.id)
+        saveData()
+      }
+    }
+
+    // 筛选后的列表
+    const filteredList = computed(() => {
+      let list = questions.value
+      if (currentTab.value === 'cet4') list = list.filter(q => q.examType === 'cet4' && !q.mastered)
+      else if (currentTab.value === 'cet6') list = list.filter(q => q.examType === 'cet6' && !q.mastered)
+      else if (currentTab.value === 'mastered') list = list.filter(q => q.mastered)
+      else return list
+
+      if (filterType.value) list = list.filter(q => q.questionType === filterType.value)
+      if (searchText.value.trim()) {
+        const kw = searchText.value.trim().toLowerCase()
+        list = list.filter(q => q.question.toLowerCase().includes(kw) || q.note.toLowerCase().includes(kw))
+      }
+      return list
+    })
+
+    const totalCount = computed(() => questions.value.filter(q => !q.mastered).length)
+    const cet4Count = computed(() => questions.value.filter(q => q.examType === 'cet4' && !q.mastered).length)
+    const cet6Count = computed(() => questions.value.filter(q => q.examType === 'cet6' && !q.mastered).length)
+    const masteredCount = computed(() => questions.value.filter(q => q.mastered).length)
+
+    onMounted(loadData)
+
+    return {
+      currentTab, searchText, filterType, form, reasons,
+      addQuestion, toggleReason, toggleMastered, deleteQuestion,
+      filteredList, totalCount, cet4Count, cet6Count, masteredCount
+    }
+  }
+}).mount('#app')
+</script>
+</body>
+</html>
